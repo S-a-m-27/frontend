@@ -1,0 +1,37 @@
+diff --git a/node_modules/upng-js/UPNG.js b/node_modules/upng-js/UPNG.js
+index 020127a..4c7c78f 100644
+--- a/node_modules/upng-js/UPNG.js
++++ b/node_modules/upng-js/UPNG.js
+@@ -125,8 +125,12 @@ UPNG.decode = function(buff)
+ 			fd = new Uint8Array(data.length);
+ 		}
+ 		else if(type=="fcTL")  {
+-			if(foff!=0) {  var fr = out.frames[out.frames.length-1];
+-				fr.data = UPNG.decode._decompress(out, fd.slice(0,foff), fr.rect.width, fr.rect.height);  foff=0;
++			if(foff!=0) {
++				var fr = out.frames.length ? out.frames[out.frames.length-1] : null;
++				if(fr && fr.rect && fr.rect.width>0 && fr.rect.height>0) {
++					fr.data = UPNG.decode._decompress(out, fd.slice(0,foff), fr.rect.width, fr.rect.height);
++				}
++				foff=0;
+ 			}
+ 			var rct = {x:rUi(data, offset+12),y:rUi(data, offset+16),width:rUi(data, offset+4),height:rUi(data, offset+8)};
+ 			var del = rUs(data, offset+22);  del = rUs(data, offset+20) / (del==0?100:del);
+@@ -187,8 +191,15 @@ UPNG.decode = function(buff)
+ 			else if(out.ctype==3) out.tabs[type] = data[offset];
+ 		}
+ 		else if(type=="IEND") {
+-			if(foff!=0) {  var fr = out.frames[out.frames.length-1];
+-				fr.data = UPNG.decode._decompress(out, fd.slice(0,foff), fr.rect.width, fr.rect.height);  foff=0;
++			if(foff!=0) {
++				var fr = out.frames.length ? out.frames[out.frames.length-1] : null;
++				if(fr && fr.rect && fr.rect.width>0 && fr.rect.height>0) {
++					fr.data = UPNG.decode._decompress(out, fd.slice(0,foff), fr.rect.width, fr.rect.height);
++				}
++				foff=0;
++			}
++			if(typeof out.width!=="number" || typeof out.height!=="number" || !(out.width>0) || !(out.height>0)) {
++				throw "Invalid PNG: missing image dimensions";
+ 			}
+ 			out.data = UPNG.decode._decompress(out, dd, out.width, out.height);  break;
+ 		}

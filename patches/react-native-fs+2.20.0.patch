@@ -1,0 +1,54 @@
+diff --git a/node_modules/react-native-fs/FS.common.js b/node_modules/react-native-fs/FS.common.js
+index 62b7ba7..b7a908c 100644
+--- a/node_modules/react-native-fs/FS.common.js
++++ b/node_modules/react-native-fs/FS.common.js
+@@ -11,14 +11,17 @@ var RNFSManager = require('react-native').NativeModules.RNFSManager;
+ 
+ var NativeEventEmitter = require('react-native').NativeEventEmitter;
+ 
+-var RNFS_NativeEventEmitter = new NativeEventEmitter(RNFSManager);
++// Avoid crash when the native module is not linked (RNFSManager is null).
++var RNFS_NativeEventEmitter = RNFSManager
++  ? new NativeEventEmitter(RNFSManager)
++  : new NativeEventEmitter();
+ 
+ var base64 = require('base-64');
+ var utf8 = require('utf8');
+ var isIOS = require('react-native').Platform.OS === 'ios';
+ 
+-var RNFSFileTypeRegular = RNFSManager.RNFSFileTypeRegular;
+-var RNFSFileTypeDirectory = RNFSManager.RNFSFileTypeDirectory;
++var RNFSFileTypeRegular = RNFSManager ? RNFSManager.RNFSFileTypeRegular : 0;
++var RNFSFileTypeDirectory = RNFSManager ? RNFSManager.RNFSFileTypeDirectory : 1;
+ 
+ var jobId = 0;
+ 
+@@ -616,17 +619,17 @@ var RNFS = {
+     return RNFSManager.scanFile(path);
+   },
+ 
+-  MainBundlePath: RNFSManager.RNFSMainBundlePath,
+-  CachesDirectoryPath: RNFSManager.RNFSCachesDirectoryPath,
+-  ExternalCachesDirectoryPath: RNFSManager.RNFSExternalCachesDirectoryPath,
+-  DocumentDirectoryPath: RNFSManager.RNFSDocumentDirectoryPath,
+-  DownloadDirectoryPath: RNFSManager.RNFSDownloadDirectoryPath,
+-  ExternalDirectoryPath: RNFSManager.RNFSExternalDirectoryPath,
+-  ExternalStorageDirectoryPath: RNFSManager.RNFSExternalStorageDirectoryPath,
+-  TemporaryDirectoryPath: RNFSManager.RNFSTemporaryDirectoryPath,
+-  LibraryDirectoryPath: RNFSManager.RNFSLibraryDirectoryPath,
+-  PicturesDirectoryPath: RNFSManager.RNFSPicturesDirectoryPath,
+-  FileProtectionKeys: RNFSManager.RNFSFileProtectionKeys
++  MainBundlePath: RNFSManager ? RNFSManager.RNFSMainBundlePath : '',
++  CachesDirectoryPath: RNFSManager ? RNFSManager.RNFSCachesDirectoryPath : '',
++  ExternalCachesDirectoryPath: RNFSManager ? RNFSManager.RNFSExternalCachesDirectoryPath : '',
++  DocumentDirectoryPath: RNFSManager ? RNFSManager.RNFSDocumentDirectoryPath : '',
++  DownloadDirectoryPath: RNFSManager ? RNFSManager.RNFSDownloadDirectoryPath : '',
++  ExternalDirectoryPath: RNFSManager ? RNFSManager.RNFSExternalDirectoryPath : '',
++  ExternalStorageDirectoryPath: RNFSManager ? RNFSManager.RNFSExternalStorageDirectoryPath : '',
++  TemporaryDirectoryPath: RNFSManager ? RNFSManager.RNFSTemporaryDirectoryPath : '',
++  LibraryDirectoryPath: RNFSManager ? RNFSManager.RNFSLibraryDirectoryPath : '',
++  PicturesDirectoryPath: RNFSManager ? RNFSManager.RNFSPicturesDirectoryPath : '',
++  FileProtectionKeys: RNFSManager ? RNFSManager.RNFSFileProtectionKeys : null
+ };
+ 
+ module.exports = RNFS;
